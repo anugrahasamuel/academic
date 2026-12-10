@@ -1,0 +1,37 @@
+---
+title: "EPPS 6356 – Assignment 1"
+---
+
+## Part 1: Anscombe's Quartet
+
+### Analysis of Anscombe's Examples
+
+Anscombe's (1973) quartet demonstrates why statistical analysis should not rely solely on numerical summaries. Although all four datasets have nearly identical means, variances, correlations, and regression equations, their visualizations reveal significantly different patterns. The first dataset follows a relatively linear relationship, while the second displays a curved pattern that is not adequately represented by a straight regression line. The third dataset contains an influential outlier, and the fourth shows how a single observation can largely determine the regression results. These differences highlight the limitations of relying only on summary statistics, as important characteristics of the data may remain hidden. To address these issues, researchers should incorporate exploratory data visualization before drawing statistical conclusions, examine residual plots, investigate outliers and influential observations, and consider alternative models when linear assumptions are inappropriate. Anscombe's examples demonstrate that visual and numerical methods should be used together to produce more accurate and meaningful interpretations.
+
+![Anscombe's Quartet: Four regression datasets](images/anscombe_quartet.png)
+
+## Part 2: Fall Visualization — Winter Navy
+
+### Creating a Seasonal Visualization in R
+
+The visualization below was generated using the provided `Fall.R` script, which uses an L-system to produce a branching, plant-like structure. I changed the original `burlywood3` color to winter navy (`#173F5F`) to create a cooler seasonal appearance while preserving the original geometric pattern. This modification demonstrates how color can alter the visual character of a graphic without changing its underlying structure.
+
+![Fall visualization with winter navy coloring](images/fall_winter_visualization.png)
+
+## Part 3: Critique of a Published Visualization
+
+### CDC Adult Obesity Prevalence Map (2024)
+
+![CDC adult obesity prevalence map, 2024](images/cdc_obesity_map_2024.png)
+
+The Centers for Disease Control and Prevention (CDC) presents a choropleth map showing obesity prevalence among adults across U.S. states and territories in 2024. The visualization uses different colors to represent prevalence categories, allowing readers to identify geographic differences. One of the chart's strengths is its ability to communicate regional patterns quickly. Its color-coded legend provides defined percentage ranges, helping readers distinguish areas with lower and higher reported prevalence.
+
+However, the visualization also has some limitations. Several similar shades of orange and red may be difficult to distinguish, particularly for viewers with color-vision deficiencies. Additionally, the map gives greater visual prominence to geographically larger states, even though land area does not correspond to population size. This can influence readers' perceptions of the distribution of obesity. The map also groups prevalence percentages into categories, making precise comparisons between states difficult. Although the CDC supplies exact estimates and confidence intervals in accompanying tables, these details are not displayed directly on the map.
+
+The chart could be improved by using a more perceptually distinct, colorblind-accessible sequential color palette and supplementing the map with a ranked horizontal bar chart. Providing exact values through labels or interactive features would also make state-level comparisons easier. Overall, the CDC map is effective for recognizing broad geographic patterns, but additional visual elements could improve accessibility, precision, and interpretation.
+
+## References
+
+Anscombe, F. J. (1973). Graphs in statistical analysis. *The American Statistician, 27*(1), 17–21. https://doi.org/10.1080/00031305.1973.10478966
+
+Centers for Disease Control and Prevention. (n.d.). *Adult obesity prevalence maps*. https://www.cdc.gov/obesity/data-and-statistics/adult-obesity-prevalence-maps.html
