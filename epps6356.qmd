@@ -49,7 +49,7 @@ Base R Graphics using the Happy Planet Index.
 
 Course assignment and visualization project.
 
-**Coming soon**
+[View Assignment 3](epps6356_assignment3.qmd)
 :::
 
 ::: course-card

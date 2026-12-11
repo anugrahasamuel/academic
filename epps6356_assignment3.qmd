@@ -1,0 +1,408 @@
+
+---
+title: "Assignment 3: Anatomy of a Chart"
+subtitle: "EPPS 6356 – Data Visualization"
+format: html
+toc: true
+toc-depth: 2
+---
+
+## Introduction
+
+This assignment examines the construction and customization of
+statistical graphics using base R and ggplot2. It explores how
+individual graphical components contribute to effective data
+visualization and demonstrates how visual representations can
+reveal patterns that summary statistics alone may conceal.
+
+## 1. Documenting a Base R Chart
+
+The selected visualization is a scatterplot with connected
+observations from Paul Murrell's R Graphics examples.
+The chart illustrates the relationship between travel time
+and two response measures for Bird 131.
+
+### Original Visualization
+
+![Figure 1. Relationship between travel time and response measures for Bird 131.](assignment3_files/images/murrell_chart.png){width=85%}
+
+### Anatomy of the Chart
+
+The visualization is constructed incrementally using
+low-level base R graphics functions. The plot.new()
+function initializes the plotting area, while plot.window()
+defines the coordinate system. The lines() function connects
+observations, and points() distinguishes the two response
+measures using filled and unfilled circular markers.
+
+The axis() function constructs the three axes independently,
+while mtext() provides axis labels. The box() function
+defines the plot boundary, and text() adds the Bird 131
+annotation. Graphical parameters controlled through par()
+determine margins, text size, colors and label orientation.
+
+### Interpretation
+
+The visualization reveals two contrasting relationships.
+Responses per travel increase as travel time increases,
+whereas responses per second decline sharply at shorter
+travel times before gradually stabilizing. The use of
+distinct plotting characters allows both measures to be
+compared within a shared plotting region.
+
+### Documented R Code
+
+```{r}
+#| eval: false
+#| echo: true
+
+```
+
+[Download the complete documented R script](assignment3_files/scripts/documented_chart.R)
+
+
+## 2. Anscombe's Quartet
+
+
+## 2. Anscombe's Quartet
+
+Anscombe's quartet consists of four datasets, each containing
+eleven observations. Although the datasets have nearly
+identical regression statistics, their underlying relationships
+are substantially different. This example demonstrates the
+importance of visualizing data before drawing statistical
+conclusions.
+
+### 2.1 Regression Model Comparison
+
+Four ordinary least squares regression models were fitted
+using the lm() function in R. The intercept, slope,
+coefficient of determination and residual standard error
+were extracted from each model.
+
+| Dataset | Intercept | Slope | R² | Residual Standard Error |
+|---------|-----------|-------|------|-------------------------|
+| I | 3.0001 | 0.5001 | 0.6665 | 1.2366 |
+| II | 3.0009 | 0.5000 | 0.6662 | 1.2372 |
+| III | 3.0025 | 0.4997 | 0.6663 | 1.2363 |
+| IV | 3.0017 | 0.4999 | 0.6667 | 1.2357 |
+
+: Table 1. Comparison of regression statistics across Anscombe's four datasets.
+
+All four models have an intercept of approximately 3,
+a slope of approximately 0.5 and an R² of approximately
+0.667. The residual standard errors are also nearly
+identical.
+
+### 2.2 Visualization of the Four Datasets
+
+![Figure 2. Anscombe's quartet with fitted linear regression lines.](assignment3_files/images/anscombe_quartet.png){width=95%}
+
+The four scatterplots were constructed using base R
+graphics. Different colors, plotting characters and
+line types were applied to distinguish the datasets.
+The same axis limits were maintained across all panels
+to support meaningful visual comparison.
+
+The col argument controls color, pch determines the
+plotting character, and lty determines the regression
+line type. The abline() function adds the fitted
+regression line to each scatterplot.
+
+### 2.3 Interpretation and Findings
+
+- Dataset I demonstrates an approximately linear
+  relationship with observations distributed around
+  the fitted regression line.
+
+- Dataset II exhibits a nonlinear relationship,
+  indicating that a linear regression model does not
+  adequately represent the underlying pattern.
+
+- Dataset III displays a largely linear relationship
+  with an influential outlier that affects the fitted
+  regression model.
+
+- Dataset IV contains observations concentrated at
+  a single x-value, with one high-leverage observation
+  largely determining the regression slope.
+
+Despite their nearly identical regression statistics,
+the datasets demonstrate different relationships,
+model suitability and sensitivity to unusual observations.
+Summary statistics conceal nonlinearity, influential
+outliers and high-leverage observations that become
+immediately apparent through visualization. Therefore,
+statistical modeling should be accompanied by visual
+inspection of the underlying data.
+
+[Download the complete Anscombe analysis R script](assignment3_files/scripts/anscombe_analysis.R)
+
+[Download the regression comparison table](assignment3_files/data/anscombe_regression.csv)
+
+
+## 3. Fine-Tuning Base R Graphics
+
+
+## 3. Fine-Tuning Base R Graphics
+
+The original Bird 131 visualization was redesigned using
+base R graphics to demonstrate how graphical parameters
+can improve the readability and presentation of a chart
+without changing its underlying data.
+
+### 3.1 Graphical Customization
+
+Three primary modifications were implemented:
+
+- **Typography:** A serif font was applied using
+  `par(family = "serif")` to establish a more traditional
+  academic appearance.
+
+- **Colour:** The default black and gray palette was
+  replaced with navy (#243B53) and teal (#287C7E),
+  allowing the two response measures to be distinguished.
+
+- **Plotting characters:** The original circular markers
+  were replaced with filled diamonds (`pch = 23`) and
+  open triangles (`pch = 24`).
+
+Additional modifications included differentiated line
+types, horizontal gridlines, a descriptive title and
+a legend. These changes improve visual distinction
+without altering the underlying observations.
+
+### 3.2 Customized Visualization
+
+![Figure 3. Customized Bird 131 visualization using base R graphics.](assignment3_files/images/base_r_tuned.png){width=95%}
+
+The customized visualization communicates the same
+relationships as the original chart. Responses per
+travel increase with travel time, whereas responses
+per second decline. The revised colour palette,
+plotting characters and line types make these
+contrasting patterns easier to distinguish.
+
+### 3.3 Key R Functions
+
+```{r}
+#| eval: false
+#| echo: true
+
+# Apply serif typography
+par(family = "serif")
+
+# Customize line colours and styles
+lines(x, y1, col = "#243B53", lwd = 2.5, lty = 1)
+lines(x, y2, col = "#287C7E", lwd = 2.5, lty = 2)
+
+# Customize plotting characters
+points(x, y1, pch = 23, bg = "#243B53")
+points(x, y2, pch = 24, bg = "white")
+```
+
+[Download the complete customized base R script](assignment3_files/scripts/base_r_tuned.R)
+
+
+## 4. Reproducing the Chart Using ggplot2
+
+
+## 4. Reproducing the Chart Using ggplot2
+
+The customized Bird 131 visualization was reproduced
+using ggplot2 to examine the differences between
+traditional base R graphics and the Grammar of Graphics
+approach. The original observations, colour palette,
+plotting characters and line styles were retained to
+ensure consistency between the two visualizations.
+
+### 4.1 ggplot2 Visualization
+
+![Figure 4. Reproduction of the customized Bird 131 chart using ggplot2.](assignment3_files/images/ggplot_chart.png){width=95%}
+
+The dataset was reorganized into long format to enable
+the mapping of colours, plotting characters and line
+types to the response measure. The ggplot() function
+establishes the graphical framework, while geom_line()
+and geom_point() add the respective graphical layers.
+
+### 4.2 Comparison of Base R and ggplot2
+
+| Graphical component | Base R | ggplot2 |
+|---|---|---|
+| Plot initialization | plot.new() | ggplot() |
+| Coordinate ranges | plot.window() | scale_x_continuous(), scale_y_continuous() |
+| Typography | par(family = "serif") | theme_classic(base_family = "serif") |
+| Plot margins | par(mar = ...) | theme(plot.margin = ...) |
+| Line colour | col | scale_colour_manual() |
+| Plotting characters | pch | scale_shape_manual() |
+| Marker fill | bg | scale_fill_manual() |
+| Line type | lty | scale_linetype_manual() |
+| Connected observations | lines() | geom_line() |
+| Points | points() | geom_point() |
+| Gridlines | abline() | theme(panel.grid.major.y = ...) |
+| Axis labels | mtext() | labs() |
+| Secondary axis | axis(4) | sec.axis = dup_axis() |
+| Annotation | text() | annotate() |
+| Legend | legend() | Aesthetic mappings and theme() |
+| Plot border | box(bty = "u") | Theme customization |
+| Image export | png() and dev.off() | ggsave() |
+
+### 4.3 Graphical Translation and Limitations
+
+Several base R graphical parameters translate directly
+into ggplot2 theme settings. Typography, margins,
+axis text appearance, gridlines and legend positioning
+are controlled through theme-related functions.
+
+Other graphical settings, including colours, plotting
+characters, marker fills and line types, are controlled
+through scale functions when they are mapped to a
+variable.
+
+However, not every base R function has an exact
+one-to-one equivalent. The U-shaped border created
+using box(bty = "u") requires theme customization rather
+than a single matching argument. Similarly, base R
+allows axes to be drawn independently using axis(),
+whereas ggplot2 constructs axes through scales and
+requires secondary axes to represent transformations
+of the primary scale. In this chart, the secondary
+axis duplicates the primary numerical scale.
+
+Base R provides detailed procedural control over
+individual graphical components. In contrast, ggplot2
+uses a layered and declarative approach that connects
+graphical elements to the structure of the data.
+
+Both approaches can produce effective visualizations,
+but ggplot2 provides a systematic framework for
+organizing aesthetic mappings, scales and graphical
+layers.
+
+[Download the complete ggplot2 R script](assignment3_files/scripts/ggplot_chart.R)
+
+
+## 5. Pre-Hackathon: Daily COVID-19 Deaths in Europe
+
+
+## 5. Pre-Hackathon: Daily COVID-19 Deaths in Europe
+
+This exercise replicates the graphical design of the
+provided COVID-19 visualization using base R graphics.
+The objective is to demonstrate data preparation,
+graphical customization, date-axis formatting and
+direct annotation of selected observations.
+
+### 5.1 Data Source and Preparation
+
+The COVID-19 dataset was obtained from Our World in
+Data's public GitHub repository. Aggregate observations
+were removed using the ISO code, and the dataset was
+filtered to retain European locations.
+
+The date variable was converted into R's Date format,
+and observations were restricted to January 2020
+through August 2023 to approximate the period displayed
+in the target visualization. Missing death counts and
+negative reporting corrections were excluded.
+
+| Dataset characteristic | Result |
+|---|---:|
+| Total observations | 66,583 |
+| European countries and locations | 50 |
+| Observation period | January 2020–August 2023 |
+| Maximum reported death count | 9,723 |
+| Country annotations | 6 |
+
+### 5.2 Replicated Visualization
+
+![Figure 5. Reported daily COVID-19 deaths in Europe, January 2020–August 2023.](assignment3_files/images/covid_europe.png){width=95%}
+
+The visualization displays one point per available
+country-date observation. Magenta plotting characters,
+serif typography, vertically rotated monthly date
+labels and a rectangular plotting boundary reproduce
+the principal graphical characteristics of the
+reference chart.
+
+### 5.3 Methodology
+
+The plot() function was used to construct the
+scatterplot, while par() controlled typography and
+graphical margins. The axis.Date() function generated
+monthly date labels, with las = 2 rotating the
+labels vertically.
+
+The text() function was used to annotate six selected
+observations associated with Spain, Germany, Ukraine
+and Italy. These observations were identified using
+country-specific date windows and maximum reported
+death counts within those windows.
+
+### 5.4 Selected Country Annotations
+
+| Country | Date | Reported deaths |
+|---|---|---:|
+| Spain | April 5, 2020 | 5,841 |
+| Spain | May 3, 2020 | 1,551 |
+| Germany | December 20, 2020 | 6,460 |
+| Ukraine | November 14, 2021 | 4,591 |
+| Germany | December 25, 2022 | 1,288 |
+| Italy | August 13, 2023 | 76 |
+
+### 5.5 Interpretation and Replication Limitations
+
+The visualization reveals several periods of elevated
+COVID-19 mortality reporting, particularly during
+2020 and 2021, followed by generally lower reported
+counts during 2022 and 2023.
+
+Although the graphical style closely follows the
+reference chart, differences remain in the vertical
+scale and selected annotation positions. The available
+dataset contains higher reported death counts than those
+visible in the reference chart. Reporting frequency
+and retrospective revisions may contribute to these
+differences, although the precise explanation could
+not be established.
+
+Rather than excluding higher observations to force
+an exact visual match, the replication retains all
+eligible nonnegative observations within the selected
+period.
+
+[Download the complete COVID-19 replication R script](assignment3_files/scripts/covid_replication.R)
+
+[Original COVID-19 dataset — Our World in Data](https://github.com/owid/covid-19-data/tree/master/public/data)
+
+## References
+
+## References
+
+Anscombe, F. J. (1973). Graphs in statistical analysis.
+*The American Statistician, 27*(1), 17–21.
+https://doi.org/10.1080/00031305.1973.10478966
+
+Murrell, P. (2019). *R graphics* (3rd ed.).
+Chapman and Hall/CRC.
+
+Our World in Data. (2024). *COVID-19 dataset*
+[Data set].
+https://github.com/owid/covid-19-data/tree/master/public/data
+
+R Core Team. (2026). *R: A language and environment
+for statistical computing*. R Foundation for
+Statistical Computing.
+https://www.R-project.org/
+
+Wickham, H. (2016). *ggplot2: Elegant graphics for
+data analysis*. Springer.
+https://ggplot2-book.org/
+
+### Reproducibility
+
+All visualizations were generated using R and RStudio.
+The corresponding R scripts are provided alongside
+each section. The website was developed using Quarto
+and published through GitHub Pages.
