@@ -39,9 +39,9 @@ Course assignment and visualization project.
 ::: course-card
 ### Assignment 2
 
-Course assignment and visualization project.
+Base R Graphics using the Happy Planet Index.
 
-**Coming soon**
+[View Assignment 2](epps6356_assignment2.qmd)
 :::
 
 ::: course-card

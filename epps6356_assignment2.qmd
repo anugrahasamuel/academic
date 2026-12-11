@@ -1,0 +1,239 @@
+---
+title: "Assignment 2: Base R Graphics"
+subtitle: "Happy Planet Index, 2025"
+format:
+  html:
+    toc: true
+    code-fold: false
+    code-copy: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  freeze: false
+---
+
+## Introduction
+
+This assignment explores base R graphics through Paul Murrell's examples and applies twelve graphics functions to the Happy Planet Index (HPI), a measure of how efficiently countries achieve long and satisfying lives relative to their ecological resource use. I use 2025 because it is the most recent year in the July 2026 workbook and provides sufficient country coverage for cross-sectional visualization.
+
+## Murrell's R Graphics exercise
+
+Working through the example script illustrates the distinction between high-level functions that create plots and low-level functions that add elements to existing plots. The six-panel example combines a scatterplot, histogram, stacked bar chart, boxplot, perspective surface and pie chart.
+
+- `pch` controls the plotting symbol: 1 is an open circle, 2 an open triangle, 15 a filled square and 16 a filled circle.
+- `cex` scales graphical elements; increasing it in `points()` makes symbols larger.
+- The first argument of `axis()` specifies the side: 1 bottom, 2 left, 3 top and 4 right.
+- The final exercise is addressed below using individual HPI figures and adjusted layouts and margins. `names()` assigns names to objects rather than drawing graphics.
+
+## Data preparation
+
+The public workbook from the Hot or Cool Institute covers 2006–2025. I use the `All Data` worksheet, with headers on row 2, and exclude the trailing Excel lookup columns. The 2025 subset contains 153 country records, of which 134 have valid HPI scores. The 19 missing scores are excluded; no values are imputed. The workbook's numerical continent codes are converted into geographic region labels.
+
+```{r}
+#| label: data-preparation
+library(readxl)
+library(dplyr)
+library(janitor)
+hpi_raw <- read_excel("happy_planet_index.xlsx",
+                      sheet = "All Data", range = "A2:U3126") |>
+  clean_names()
+hpi_2025 <- filter(hpi_raw, year == 2025)
+hpi_data <- filter(hpi_2025, !is.na(hpi))
+hpi_data$region <- factor(hpi_data$continent, levels = 1:8,
+  labels = c("Latin America", "N. America & Oceania", "Western Europe",
+             "Middle East & N. Africa", "Africa", "South Asia",
+             "E. Europe & Central Asia", "East Asia"))
+nrow(hpi_2025)
+nrow(hpi_data)
+summary(hpi_data$hpi)
+```
+
+## Setting up the canvas
+
+### 1. `par()`
+
+The `par()` function controls graphical parameters, including margins, text size and the arrangement of multiple plots on a graphics device.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 7
+old <- par(mfrow = c(2, 2), mar = c(4, 4, 3, 1))
+hist(hpi_data$hpi, main = "Happy Planet Index", xlab = "HPI Score", col = "#193B59", border = "white")
+hist(hpi_data$life_expectancy, main = "Life Expectancy", xlab = "Years", col = "#345B78", border = "white")
+hist(hpi_data$life_satisfaction, main = "Life Satisfaction", xlab = "Satisfaction Score", col = "#65869F", border = "white")
+hist(hpi_data$ecological_footprint, main = "Ecological Footprint", xlab = "Global Hectares per Capita", col = "#9CB5C8", border = "white")
+par(old)
+```
+
+### 2. `box()`
+
+The `box()` function draws and customizes the border around an existing plot.
+
+```{r}
+plot(hpi_data$life_expectancy, hpi_data$hpi,
+     main = "Life Expectancy and HPI, 2025", xlab = "Life Expectancy (Years)",
+     ylab = "Happy Planet Index Score", pch = 16, col = "#65869F", bty = "n")
+box(col = "#193B59", lwd = 2, lty = 1)
+```
+
+### 3. `axis()`
+
+The `axis()` function adds axes and controls tick locations, labels and orientation.
+
+```{r}
+plot(hpi_data$life_satisfaction, hpi_data$hpi,
+     main = "Life Satisfaction and HPI, 2025", xlab = "Life Satisfaction Score",
+     ylab = "Happy Planet Index Score", pch = 16, col = "#193B59", axes = FALSE)
+axis(1, at = seq(0, 10, by = 1))
+axis(2, at = seq(30, 70, by = 5), las = 1)
+box()
+```
+
+## Drawing whole plots
+
+### 4. `hist()`
+
+The `hist()` function displays the distribution of numerical observations by grouping them into intervals and showing their frequencies.
+
+```{r}
+hist(hpi_data$hpi, main = "Distribution of HPI Scores, 2025",
+     xlab = "Happy Planet Index Score", ylab = "Number of Countries",
+     col = "#193B59", border = "white", breaks = 12)
+```
+
+### 5. `boxplot()`
+
+The `boxplot()` function summarizes medians, quartiles, spread and potential outliers across groups.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 5.5
+old <- par(mar = c(4, 12, 4, 2))
+boxplot(hpi ~ region, data = hpi_data, main = "Happy Planet Index by Region, 2025",
+        xlab = "Happy Planet Index Score", horizontal = TRUE,
+        col = "#65869F", border = "#193B59", las = 1, cex.axis = 0.8)
+par(old)
+```
+
+### 6. `pie()`
+
+The `pie()` function represents categorical proportions as slices of a circle.
+
+```{r}
+footprint_group <- cut(hpi_data$ecological_footprint,
+  breaks = c(0, 2, 4, Inf), labels = c("Low", "Medium", "High"), include.lowest = TRUE)
+footprint_counts <- table(footprint_group)
+footprint_percent <- round(100 * footprint_counts / sum(footprint_counts), 1)
+pie(footprint_counts, labels = paste0(names(footprint_counts), "\n", footprint_percent, "%"),
+    main = "Ecological Footprint Categories, 2025",
+    col = c("#9CB5C8", "#65869F", "#193B59"), border = "white")
+```
+
+The categories are custom thresholds: low (0–2), medium (above 2–4), and high (above 4) global hectares per capita, not official HPI classifications.
+
+### 7. `persp()`
+
+The `persp()` function draws a three-dimensional surface and controls the viewing angle and perspective.
+
+```{r}
+#| fig-width: 8
+#| fig-height: 6
+hpi_model <- lm(hpi ~ life_expectancy + life_satisfaction, data = hpi_data)
+x_grid <- seq(min(hpi_data$life_expectancy, na.rm = TRUE), max(hpi_data$life_expectancy, na.rm = TRUE), length.out = 30)
+y_grid <- seq(min(hpi_data$life_satisfaction, na.rm = TRUE), max(hpi_data$life_satisfaction, na.rm = TRUE), length.out = 30)
+prediction_grid <- expand.grid(life_expectancy = x_grid, life_satisfaction = y_grid)
+z_grid <- matrix(predict(hpi_model, newdata = prediction_grid), nrow = length(x_grid), ncol = length(y_grid))
+persp(x_grid, y_grid, z_grid, theta = 35, phi = 25, expand = 0.7,
+      col = "#65869F", border = "#193B59", shade = 0.4, ticktype = "detailed",
+      xlab = "Life Expectancy", ylab = "Life Satisfaction", zlab = "Predicted HPI",
+      main = "Estimated HPI Surface, 2025")
+```
+
+This is a fitted linear surface, not a display of directly observed scores at every coordinate; some combinations may be outside the observed joint data range.
+
+## Adding to existing plots
+
+### 8. `points()`
+
+The `points()` function adds plotting symbols to an existing plot, allowing selected observations to be highlighted.
+
+```{r}
+top5 <- head(hpi_data[order(hpi_data$hpi, decreasing = TRUE), ], 5)
+plot(hpi_data$life_expectancy, hpi_data$hpi, main = "Highlighting the Top Five HPI Countries",
+     xlab = "Life Expectancy (Years)", ylab = "Happy Planet Index Score", pch = 16, col = "#B8C6D1")
+points(top5$life_expectancy, top5$hpi, pch = 19, col = "#193B59", cex = 1.7)
+```
+
+### 9. `lines()`
+
+The `lines()` function connects coordinates on an existing plot and can display a fitted trend.
+
+```{r}
+plot(hpi_data$life_satisfaction, hpi_data$hpi, main = "Life Satisfaction and HPI Trend, 2025",
+     xlab = "Life Satisfaction Score", ylab = "Happy Planet Index Score", pch = 16, col = "#9CB5C8")
+trend_model <- lm(hpi ~ life_satisfaction, data = hpi_data)
+trend_x <- seq(min(hpi_data$life_satisfaction, na.rm = TRUE), max(hpi_data$life_satisfaction, na.rm = TRUE), length.out = 100)
+trend_y <- predict(trend_model, newdata = data.frame(life_satisfaction = trend_x))
+lines(trend_x, trend_y, col = "#193B59", lwd = 3)
+```
+
+## Annotating plots
+
+### 10. `text()`
+
+The `text()` function places labels at specified coordinates inside a plot.
+
+```{r}
+highest <- hpi_data[which.max(hpi_data$hpi), ]
+lowest <- hpi_data[which.min(hpi_data$hpi), ]
+plot(hpi_data$life_expectancy, hpi_data$hpi, main = "Highest and Lowest HPI Countries, 2025",
+     xlab = "Life Expectancy (Years)", ylab = "Happy Planet Index Score",
+     ylim = c(30, 75), pch = 16, col = "#9CB5C8")
+points(c(highest$life_expectancy, lowest$life_expectancy), c(highest$hpi, lowest$hpi), pch = 19, col = "#193B59", cex = 1.5)
+text(highest$life_expectancy, highest$hpi, labels = highest$country, pos = 3, cex = 0.8, col = "#193B59")
+text(lowest$life_expectancy, lowest$hpi, labels = lowest$country, pos = 1, cex = 0.8, col = "#193B59")
+```
+
+### 11. `mtext()`
+
+The `mtext()` function adds annotations in the margins of a plot.
+
+```{r}
+old <- par(mar = c(7, 4, 4, 2))
+hist(hpi_data$hpi, main = "Happy Planet Index Distribution, 2025", xlab = "Happy Planet Index Score",
+     ylab = "Number of Countries", col = "#193B59", border = "white", breaks = 12)
+mtext("Source: Happy Planet Index, Hot or Cool Institute", side = 1, line = 5, cex = 0.8, col = "#526779")
+mtext(paste("Countries with valid HPI scores:", nrow(hpi_data)), side = 3, line = 0.5, cex = 0.8)
+par(old)
+```
+
+### 12. `legend()`
+
+The `legend()` function identifies the meaning of colors, symbols or lines used in a plot.
+
+```{r}
+#| fig-width: 10
+#| fig-height: 6
+region_colors <- c("#193B59", "#D49A45", "#65869F", "#A65D57", "#558B70", "#8676A8", "#527F9B", "#BD7896")
+old <- par(mar = c(5, 4, 4, 13), xpd = TRUE)
+plot(hpi_data$life_satisfaction, hpi_data$hpi, main = "Life Satisfaction and HPI by Region",
+     xlab = "Life Satisfaction Score", ylab = "Happy Planet Index Score",
+     pch = 19, col = region_colors[as.numeric(hpi_data$region)])
+u <- par("usr")
+legend(u[2] + 0.04 * diff(u[1:2]), u[4], legend = levels(hpi_data$region),
+       col = region_colors, pch = 19, cex = 0.7, bty = "n", title = "Region")
+par(old)
+```
+
+## Key findings and conclusion
+
+Among the 134 countries with valid 2025 HPI scores, the mean is 49.28 and median is 49.18, with scores ranging from 34.24 to 68.32. Most scores fall between 40 and 60. The ecological footprint distribution is right-skewed; the custom categories contain 51 low, 45 medium and 38 high footprint countries. Life satisfaction shows a generally positive association with HPI, while the regional boxplots reveal differences in score distributions. These are descriptive patterns, not causal effects; life satisfaction and life expectancy are themselves components of HPI.
+
+The exercises demonstrate how high-level base R functions create graphics and low-level functions customize and annotate them. Consistent colors, appropriate margins and informative labels improve readability and interpretation.
+
+## References
+
+Murrell, P. (2019). *R graphics* (3rd ed.). Chapman & Hall/CRC. [Chapter 1 examples](https://www.stat.auckland.ac.nz/~paul/RG3e/chapter1.html).
+
+Hot or Cool Institute. (2026). *Happy Planet Index 2006–2025 public dataset* [Data set]. [Happy Planet Index](https://happyplanetindex.org/countries/).
