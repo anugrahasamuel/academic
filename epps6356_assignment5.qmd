@@ -1,0 +1,255 @@
+
+---
+title: "Assignment 5: R Graphics and Output Formats"
+subtitle: "EPPS 6356 – Data Visualization"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-summary: "Show R Code"
+execute:
+  warning: false
+  message: false
+resources:
+  - assignment05/exports/
+  - assignment05/assignment05.R
+  - assignment05/format_comparison.csv
+---
+
+## 1. Introduction and Data Source
+
+This assignment examines the capabilities of Base R graphics and ggplot2 by creating equivalent visualizations using the Happy Planet Index (HPI) dataset published by the Hot or Cool Institute. The objective is to compare plotting approaches, establish a consistent visual identity, and evaluate the suitability of different graphics output formats.
+
+The original workbook contains data covering 2006–2025. The analysis focuses on 2025, which contains 153 country records. After excluding 19 records with missing HPI scores, 134 countries are included in the analysis. Countries are classified into eight geographic regions.
+
+The mean HPI score is 49.28, while the median is 49.18. Scores range from 34.24 to 68.32.
+
+All visualizations use a consistent winter navy color palette, customized typography, labeled axes, appropriate legends, and data source annotations.
+
+**Data source:** [Happy Planet Index](https://happyplanetindex.org/)
+
+## 2. Visualization Design
+
+Both plotting systems follow a common chart Standard Operating Procedure (SOP):
+
+- Informative titles identifying the variables and reference year.
+- Clearly labeled axes and measurement units.
+- Consistent typography and color choices.
+- Legends where visual attributes represent additional information.
+- Appropriate annotations and data source notes.
+- Minimal unnecessary visual elements.
+
+Base R graphics are customized using a reusable `base_style()` function and `par()`. Previous graphical settings are restored using `on.exit(par(op))`.
+
+The ggplot2 visualizations use a custom `theme_mine()` function built on `theme_minimal()`.
+
+## 3. Part 1: Base R Graphics
+
+### 3.1 Histogram
+
+![Distribution of HPI scores using Base R](assignment05/figures/base_histogram.png){width=100%}
+
+The histogram displays the frequency distribution of HPI scores across the 134 countries. The dashed vertical line identifies the mean HPI score of 49.28. The similarity between the mean and median indicates that the two measures of central tendency are closely aligned.
+
+### 3.2 Vertical Bar Chart
+
+![Average HPI by region using Base R](assignment05/figures/base_vertical_bar.png){width=100%}
+
+The vertical bar chart compares the arithmetic mean HPI scores across eight geographic regions. Direct numerical labels improve readability and allow regional averages to be compared without relying exclusively on the vertical axis.
+
+### 3.3 Horizontal Bar Chart
+
+![Top ten countries by HPI using Base R](assignment05/figures/base_horizontal_bar.png){width=100%}
+
+The horizontal bar chart ranks the ten countries with the highest HPI scores. The horizontal orientation accommodates country names and makes differences between ranked values easier to interpret.
+
+### 3.4 Pie Chart
+
+![Regional composition using Base R](assignment05/figures/base_pie.png){width=100%}
+
+The pie chart illustrates the geographic composition of the 134 countries with valid HPI scores. Each segment represents the proportion of countries belonging to a particular region rather than that region's share of the global population.
+
+Africa accounts for approximately 26.9% of the observations, while North America and Oceania account for approximately 3.0%.
+
+### 3.5 Boxplot
+
+![Regional HPI distributions using Base R](assignment05/figures/base_boxplot.png){width=100%}
+
+The boxplot compares the distribution of HPI scores across geographic regions. It displays regional medians, interquartile ranges, variability, and potential outliers, providing information that cannot be obtained from regional averages alone.
+
+### 3.6 Scatterplot
+
+![Life expectancy and HPI using Base R](assignment05/figures/base_scatterplot.png){width=100%}
+
+The scatterplot examines the relationship between life expectancy and HPI scores. Each point represents a country, and the dashed line represents a fitted linear regression.
+
+The positive slope indicates that countries with higher life expectancy generally have higher HPI scores. However, substantial variation exists around the fitted line. Life expectancy is also a component of the HPI calculation, so this relationship should not be interpreted as independent causal evidence.
+
+## 4. Part 2: ggplot2 Graphics
+
+The same six visualizations are recreated using ggplot2, maintaining the original dataset, variables, chart objectives, and winter navy visual identity.
+
+### 4.1 Histogram
+
+![Distribution of HPI scores using ggplot2](assignment05/figures/gg_histogram.png){width=100%}
+
+**Comparison:** Base R's `hist()` function provides a straightforward approach to generating a histogram with minimal code. However, ggplot2 makes it easier to combine the histogram, reference line, legend, and customized styling through independent graphical layers.
+
+### 4.2 Vertical Bar Chart
+
+![Average HPI by region using ggplot2](assignment05/figures/gg_vertical_bar.png){width=100%}
+
+**Comparison:** Base R's `barplot()` function efficiently creates a vertical bar chart, but category ordering and numerical annotations require additional commands. ggplot2 provides a more structured approach through `geom_col()`, `geom_text()`, and aesthetic mappings.
+
+### 4.3 Horizontal Bar Chart
+
+![Top ten countries by HPI using ggplot2](assignment05/figures/gg_horizontal_bar.png){width=100%}
+
+**Comparison:** Base R makes horizontal bar charts particularly easy to produce through the `horiz = TRUE` argument. ggplot2 requires an additional coordinate transformation using `coord_flip()`, but provides greater flexibility in controlling labels, spacing, and thematic consistency.
+
+### 4.4 Pie Chart
+
+![Regional composition using ggplot2](assignment05/figures/gg_pie.png){width=100%}
+
+**Comparison:** Base R is easier for creating pie charts because the dedicated `pie()` function directly converts category frequencies into circular segments. ggplot2 requires a stacked bar chart and a polar coordinate transformation, although this approach provides additional control over labels, colors, and legends.
+
+### 4.5 Boxplot
+
+![Regional HPI distributions using ggplot2](assignment05/figures/gg_boxplot.png){width=100%}
+
+**Comparison:** Base R's `boxplot()` function efficiently produces grouped boxplots using formula notation. ggplot2 offers greater flexibility through `geom_boxplot()`, aesthetic mappings, and theme customization, particularly when maintaining consistency across multiple visualizations.
+
+### 4.6 Scatterplot
+
+![Life expectancy and HPI using ggplot2](assignment05/figures/gg_scatterplot.png){width=100%}
+
+**Comparison:** Base R allows scatterplots and regression lines to be created using `plot()`, `lm()`, and `abline()`. ggplot2 provides a more integrated approach through `geom_point()` and `geom_smooth()`, making it easier to combine statistical transformations, visual layers, and legends.
+
+## 5. Part 3: Graphics Output Formats
+
+The Base R and ggplot2 scatterplots were selected for the output format comparison because they contain text, graphical symbols, axes, and a fitted regression line.
+
+Both charts were exported at a physical size of 6.5 × 4 inches. Raster formats were generated at 300 DPI, corresponding to 1950 × 1200 pixels.
+
+Base R exports use graphics device functions followed by `dev.off()`. The ggplot2 exports use `ggsave()`.
+
+The Base R SVG export required the `svglite` graphics device as a compatibility workaround because the standard `svg()` device did not produce an output file in the local macOS environment. The underlying visualization remains a Base R chart.
+
+### 5.1 File Format Comparison
+
+```{r}
+#| echo: true
+
+format_table <- read.csv(
+  "assignment05/format_comparison.csv"
+)
+
+knitr::kable(
+  format_table,
+  col.names = c(
+    "Format",
+    "Type",
+    "Base R (KB)",
+    "ggplot2 (KB)",
+    "Compression",
+    "Transparency"
+  ),
+  caption = "Comparison of graphics output formats"
+)
+```
+
+PDF and SVG produced the smallest files in this analysis. TIFF and BMP produced considerably larger files despite having the same physical dimensions and raster resolution as PNG and JPEG.
+
+File size differences reflect both the characteristics of the file format and the graphics devices and compression settings used.
+
+Although several formats support transparency, the exported charts use an opaque background to preserve the selected visual style.
+
+### 5.2 Downloadable Output Files
+
+| Format | Base R | ggplot2 |
+|---|---|---|
+| PDF | [Download PDF](assignment05/exports/base_scatter.pdf) | [Download PDF](assignment05/exports/gg_scatter.pdf) |
+| SVG | [Download SVG](assignment05/exports/base_scatter.svg) | [Download SVG](assignment05/exports/gg_scatter.svg) |
+| PNG | [Download PNG](assignment05/exports/base_scatter.png) | [Download PNG](assignment05/exports/gg_scatter.png) |
+| JPG | [Download JPG](assignment05/exports/base_scatter.jpg) | [Download JPG](assignment05/exports/gg_scatter.jpg) |
+| TIFF | [Download TIFF](assignment05/exports/base_scatter.tiff) | [Download TIFF](assignment05/exports/gg_scatter.tiff) |
+| BMP | [Download BMP](assignment05/exports/base_scatter.bmp) | [Download BMP](assignment05/exports/gg_scatter.bmp) |
+
+### 5.3 Comparison at 400% Magnification
+
+The following comparison summarizes the expected rendering behavior of the exported formats when examined at 400% magnification.
+
+| Format | Rendering at 400% magnification |
+|---|---|
+| PDF | Vector-based text, points, and regression lines retain smooth edges and remain clearly defined. |
+| SVG | Graphical elements remain scalable without the pixelation associated with raster images. |
+| PNG | Text remains readable, although pixelation becomes more noticeable around curved and diagonal edges. |
+| JPG | Enlarged edges may appear softer, with compression artifacts around text and graphical elements. |
+| TIFF | Colors and image details are preserved, although individual pixels become visible at substantial magnification. |
+| BMP | Image colors remain consistent, but raster-based text and graphical edges become pixelated when enlarged. |
+
+The primary distinction is that vector formats represent graphical elements mathematically, whereas raster formats represent images as grids of pixels. Consequently, increasing the magnification of raster graphics does not increase their original resolution.
+
+### 5.4 Recommended Formats by Destination
+
+**Journal article – PDF**
+
+PDF is preferable for journal publication because it preserves scalable text, lines, and graphical symbols while maintaining relatively small file sizes. The journal's specific submission requirements should nevertheless take precedence.
+
+**Webpage – SVG**
+
+SVG is appropriate for web publication because it provides resolution-independent graphics, compact file sizes, and effective scaling across different screen sizes.
+
+**PowerPoint presentation – PNG**
+
+PNG is a practical choice for presentations because it provides lossless raster compression, broad compatibility, and sufficient visual clarity at normal presentation dimensions. SVG may also be appropriate when supported by the presentation software.
+
+## 6. Reflection: When Is a Pie Chart Appropriate?
+
+Cleveland and McGill (1984) demonstrated that graphical perception is generally more accurate when quantitative comparisons rely on position along a common scale rather than angles or areas. Pie charts require readers to compare circular segments, making precise comparisons more difficult than those presented through bar charts.
+
+Nevertheless, pie charts can be appropriate when the primary objective is communicating a simple part-to-whole relationship, especially when the number of categories is small and their proportions differ substantially.
+
+The pie chart created for this assignment represents the regional composition of 134 countries with valid HPI scores. Africa represents approximately 26.9% of the observations, while North America and Oceania represent approximately 3.0%. These contrasting proportions are relatively easy to distinguish. However, comparing similarly sized segments across the eight regions is more difficult.
+
+Therefore, although the pie chart communicates the overall composition of the dataset, a horizontal bar chart with a common baseline would provide more accurate regional comparisons. Consistent with Murrell's discussion of pie charts, their use should depend on the communication objective rather than visual appeal alone.
+
+## 7. Reproducibility and R Code
+
+The complete R script contains the data preparation procedures, custom Base R styling function, custom ggplot2 theme, all twelve visualization procedures, graphics device exports, and file size calculations.
+
+[Download the complete Assignment 5 R script](assignment05/assignment05.R)
+
+[Download the file format comparison data](assignment05/format_comparison.csv)
+
+<details>
+
+<summary>Show complete R script</summary>
+
+```{r}
+#| echo: false
+#| results: asis
+
+cat("```r\n")
+cat(
+  readLines(
+    "assignment05/assignment05.R",
+    warn = FALSE
+  ),
+  sep = "\n"
+)
+cat("\n```\n")
+```
+
+</details>
+
+## 8. References
+
+Cleveland, W. S., & McGill, R. (1984). Graphical perception: Theory, experimentation, and application to the development of graphical methods. *Journal of the American Statistical Association, 79*(387), 531–554. https://doi.org/10.1080/01621459.1984.10478080
+
+Hot or Cool Institute. (2026). *Happy Planet Index: 2006–2025 public dataset*. https://happyplanetindex.org/
+
+Murrell, P. (2018). *R graphics* (3rd ed.). Chapman and Hall/CRC.
+
+Wickham, H. (2016). *ggplot2: Elegant graphics for data analysis* (2nd ed.). Springer. https://ggplot2.tidyverse.org/

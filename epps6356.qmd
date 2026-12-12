@@ -63,9 +63,9 @@ Collaborative group project – Unequal Discipline in Texas K-12 Schools.
 ::: course-card
 ### Assignment 5
 
-Course assignment and visualization project.
+Comparison of Base R and ggplot2 visualizations using the Happy Planet Index, including graphics styling and output format evaluation.
 
-**Coming soon**
+[View Assignment 5](epps6356_assignment5.qmd)
 :::
 
 ::: course-card
