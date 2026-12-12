@@ -55,9 +55,9 @@ Course assignment and visualization project.
 ::: course-card
 ### Assignment 4
 
-Course assignment and visualization project.
+Collaborative group project – Unequal Discipline in Texas K-12 Schools.
 
-**Coming soon**
+[View Assignment 4](https://nedretsencavus.github.io/portfolio/assignments/assign04.html){target="_blank"}
 :::
 
 ::: course-card
