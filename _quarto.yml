@@ -1,5 +1,8 @@
 project:
   type: website
+  resources:
+    - "assignment3_files/**"
+    - "assignment05/**"
 
 website:
   title: "Anugraha Samuel Academic"
