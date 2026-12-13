@@ -75,6 +75,14 @@ Interactive data visualization using R Shiny, featuring US crime statistics and 
 
 [View Assignment 6](assignment6.qmd)
 :::
+
+::: course-card
+### Assignment 7
+
+Collaborative group project.
+
+[View Assignment 7](https://nedretsencavus.github.io/portfolio/assignments/assign07.html){target="_blank"}
+:::
 :::::::::
 ::::::::::
 
