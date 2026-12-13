@@ -68,13 +68,10 @@ Comparison of Base R and ggplot2 visualizations using the Happy Planet Index, in
 [View Assignment 5](epps6356_assignment5.qmd)
 :::
 
-::: course-card
-### Assignment 6
+Interactive data visualization using R Shiny, featuring
+US crime statistics and the Happy Planet Index.
 
-Course assignment and visualization project.
-
-**Coming soon**
-:::
+[View Assignment 6](assignment6.qmd)
 :::::::::
 ::::::::::
 
