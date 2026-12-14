@@ -83,6 +83,18 @@ Collaborative group project.
 
 [View Assignment 7](https://nedretsencavus.github.io/portfolio/assignments/assign07.html){target="_blank"}
 :::
+
+::: course-card
+### Assignment 8
+
+Unequal Discipline: An interactive exploratory dashboard examining racial and ethnic disparities in Texas K-12 school discipline from 2018-19 to 2020-21.
+
+[View Assignment 8 Dashboard](assignment08/dashboard.html){target="_blank"}
+
+[GitHub Repository](https://github.com/anugrahasamuel/academic/tree/main/assignment08){target="_blank"}
+
+[Project Plan (PLAN.md)](https://github.com/anugrahasamuel/academic/blob/main/assignment08/PLAN.md){target="_blank"}
+:::
 :::::::::
 ::::::::::
 

@@ -1,0 +1,348 @@
+---
+title: "Unequal Discipline"
+author: "Anugraha Samuel Gloria"
+format:
+  dashboard:
+    theme: cosmo
+    scrolling: true
+    embed-resources: true
+    nav-buttons:
+      - icon: github
+        href: https://github.com/anugrahasamuel/academic
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(dplyr)
+library(tidyr)
+library(plotly)
+library(scales)
+
+data_path <- "data/discipline_prototype.csv"
+
+if (!file.exists(data_path)) {
+  data_path <- "assignment08/data/discipline_prototype.csv"
+}
+
+discipline <- read.csv(data_path)
+
+race_colors <- c(
+  "Black" = "#0072B2",
+  "Hispanic" = "#E69F00",
+  "White" = "#009E73"
+)
+
+year_order <- c(
+  "2018-19",
+  "2019-20",
+  "2020-21"
+)
+
+action_order <- c("ISS", "OSS", "DAEP")
+
+source_note <- list(
+  text = "Source: Texas Education Agency, Discipline Reports",
+  x = 0,
+  y = -0.48,
+  xref = "paper",
+  yref = "paper",
+  showarrow = FALSE,
+  xanchor = "left",
+  font = list(size = 10)
+)
+
+race_data <- discipline |>
+  pivot_longer(
+    cols = c(
+      risk_black,
+      risk_hispanic,
+      risk_white
+    ),
+    names_to = "race",
+    values_to = "risk"
+  ) |>
+  mutate(
+    race = recode(
+      race,
+      risk_black = "Black",
+      risk_hispanic = "Hispanic",
+      risk_white = "White"
+    )
+  ) |>
+  filter(!is.na(risk))
+
+trend_data <- race_data |>
+  filter(action == "ISS") |>
+  group_by(school_year, race) |>
+  summarise(
+    median_risk = median(risk),
+    observations = n(),
+    .groups = "drop"
+  ) |>
+  arrange(school_year)
+
+race_summary <- race_data |>
+  filter(school_year == "2020-21") |>
+  group_by(action, race) |>
+  summarise(
+    median_risk = median(risk),
+    observations = n(),
+    .groups = "drop"
+  )
+
+action_summary <- discipline |>
+  filter(
+    school_year == "2020-21",
+    !is.na(risk_all)
+  ) |>
+  group_by(action) |>
+  summarise(
+    median_risk = median(risk_all),
+    observations = n(),
+    .groups = "drop"
+  ) |>
+  arrange(median_risk)
+```
+
+# Overview
+
+## Row {height="150px"}
+
+```{r}
+#| content: valuebox
+#| title: "Academic Years"
+
+list(
+  value = n_distinct(discipline$school_year),
+  icon = "calendar3",
+  color = "primary"
+)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Districts Covered"
+
+list(
+  value = comma(
+    n_distinct(discipline$district, na.rm = TRUE)
+  ),
+  icon = "geo-alt",
+  color = "success"
+)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Disciplinary Categories"
+
+list(
+  value = n_distinct(discipline$action),
+  icon = "clipboard-data",
+  color = "secondary"
+)
+```
+
+## Row {height="420px"}
+
+```{r}
+#| title: "Changes in in-school suspension risk over time"
+
+plot_ly(
+  data = trend_data,
+  x = ~school_year,
+  y = ~median_risk,
+  color = ~race,
+  colors = race_colors,
+  type = "scatter",
+  mode = "lines+markers",
+  line = list(width = 3),
+  marker = list(size = 8),
+  text = ~paste0(
+    "Academic year: ", school_year,
+    "<br>Student group: ", race,
+    "<br>Median risk: ", round(median_risk, 2),
+    "<br>District observations: ", observations
+  ),
+  hoverinfo = "text"
+) |>
+  layout(
+    xaxis = list(
+      title = "Academic year",
+      categoryorder = "array",
+      categoryarray = year_order
+    ),
+    yaxis = list(
+      title = "Median district risk (per 100 students)",
+      rangemode = "tozero"
+    ),
+    legend = list(
+      orientation = "h",
+      x = 0,
+      y = -0.16
+    ),
+    margin = list(l = 85, b = 145, t = 15),
+    annotations = list(source_note)
+  ) |>
+  config(displaylogo = FALSE)
+```
+
+## Row {height="420px"}
+
+```{r}
+#| title: "Comparing disciplinary risks across student groups"
+
+plot_ly(
+  data = race_summary,
+  x = ~action,
+  y = ~median_risk,
+  color = ~race,
+  colors = race_colors,
+  type = "bar",
+  text = ~paste0(
+    "Action: ", action,
+    "<br>Student group: ", race,
+    "<br>Median risk: ", round(median_risk, 2),
+    "<br>District observations: ", observations
+  ),
+  hoverinfo = "text"
+) |>
+  layout(
+    barmode = "group",
+    xaxis = list(
+      title = "Disciplinary action, 2020-21",
+      categoryorder = "array",
+      categoryarray = action_order
+    ),
+    yaxis = list(
+      title = "Median district risk (per 100 students)",
+      rangemode = "tozero"
+    ),
+    legend = list(
+      orientation = "h",
+      x = 0,
+      y = -0.18
+    ),
+    margin = list(l = 85, b = 145, t = 15),
+    annotations = list(source_note)
+  ) |>
+  config(displaylogo = FALSE)
+```
+
+```{r}
+#| title: "Typical disciplinary risk by action type"
+
+plot_ly(
+  data = action_summary,
+  x = ~median_risk,
+  y = ~action,
+  type = "bar",
+  orientation = "h",
+  marker = list(color = "#0072B2"),
+  text = ~paste0(
+    "Action: ", action,
+    "<br>Median risk: ", round(median_risk, 2),
+    "<br>District observations: ", observations
+  ),
+  hoverinfo = "text"
+) |>
+  layout(
+    xaxis = list(
+      title = "Median district risk (per 100 students)",
+      rangemode = "tozero"
+    ),
+    yaxis = list(
+      title = "Disciplinary action",
+      categoryorder = "array",
+      categoryarray = action_summary$action
+    ),
+    margin = list(l = 85, b = 130, t = 15),
+    annotations = list(source_note),
+    showlegend = FALSE
+  ) |>
+  config(displaylogo = FALSE)
+```
+
+## Row
+
+::: {.card title="Understanding the dashboard"}
+
+This exploratory dashboard examines disciplinary risk
+across Texas public school districts between the
+2018-19 and 2020-21 academic years.
+
+The visualizations use median district-level risks
+rather than raw disciplinary counts to support
+comparisons across student groups.
+
+Hover over points and bars to view additional
+information. Click legend categories to show or hide
+student groups.
+
+:::
+
+# About the Data
+
+## Row
+
+::: {.card title="Research purpose"}
+
+The dashboard explores how disciplinary risks vary
+across racial and ethnic groups in Texas K-12 public
+school districts and how these patterns change over
+time.
+
+It serves as a simplified prototype for the broader
+Unequal Discipline research project.
+
+:::
+
+::: {.card title="Disciplinary categories"}
+
+- **ISS:** In-school suspension.
+- **OSS:** Out-of-school suspension.
+- **DAEP:** Disciplinary Alternative Education Program
+  placement.
+
+DAEP includes both mandatory and discretionary
+placements.
+
+:::
+
+## Row
+
+::: {.card title="Data and methodology"}
+
+**Source:** Texas Education Agency (TEA), Discipline
+Reports.
+
+**Time period:** 2018-19 through 2020-21.
+
+**Unit of observation:** District-year-action.
+
+The charts summarize available district-level risk
+values using medians. Districts receive equal weight
+within each summary.
+
+Missing observations are excluded rather than treated
+as zero. Available districts may differ across student
+groups, years and action categories.
+
+These summaries are descriptive and should not be
+interpreted as statewide student-level disciplinary
+rates or causal estimates.
+
+Changes during the COVID-19 period should also be
+interpreted cautiously.
+
+[Texas Education Agency Discipline Reports](https://tea.texas.gov/data-reports/student-data/discipline-data-products/discipline-reports)
+
+[Project GitHub Repository](https://github.com/anugrahasamuel/academic)
+
+:::
